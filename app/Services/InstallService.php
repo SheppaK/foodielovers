@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Core\Config;
 use App\Core\Database;
 use PDO;
+use PDOException;
 use RuntimeException;
 
 final class InstallService
@@ -39,17 +40,12 @@ final class InstallService
             $input['app_key'] = base64_encode(random_bytes(32));
         }
 
-        $host = trim((string) ($input['db_host'] ?? '127.0.0.1'));
+        $host = trim((string) ($input['db_host'] ?? 'localhost'));
         $port = trim((string) ($input['db_port'] ?? '3306'));
         $user = (string) ($input['db_user'] ?? 'root');
         $pass = (string) ($input['db_pass'] ?? '');
-        $server = new PDO(
-            "mysql:host={$host};port={$port};charset=utf8mb4",
-            $user,
-            $pass,
-            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-        );
-        $server->exec('CREATE DATABASE IF NOT EXISTS `' . $dbName . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+        self::prepareDatabase($host, $port, $dbName, $user, $pass);
+        self::prepareStorage();
 
         self::writeEnv(self::environment($input, false));
         self::reloadEnv();
@@ -87,6 +83,39 @@ final class InstallService
             'demo' => !empty($input['seed_demo']),
             'demo_password' => \Database\Seeders\DatabaseSeeder::DEMO_PASSWORD,
         ];
+    }
+
+    private static function prepareDatabase(string $host, string $port, string $dbName, string $user, string $pass): void
+    {
+        $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
+        try {
+            $server = new PDO("mysql:host={$host};port={$port};charset=utf8mb4", $user, $pass, $options);
+            try {
+                $server->exec('CREATE DATABASE IF NOT EXISTS `' . $dbName . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+            } catch (PDOException) {
+                // Shared hosting, including Hostinger, creates the database in the panel.
+            }
+        } catch (PDOException) {
+            // Some hosts refuse a connection until the database name is included.
+        }
+        try {
+            new PDO("mysql:host={$host};port={$port};dbname={$dbName};charset=utf8mb4", $user, $pass, $options);
+        } catch (PDOException) {
+            throw new RuntimeException('Could not open that database. On Hostinger, create the database and user in hPanel first, then use host localhost with the exact name, username, and password shown there.');
+        }
+    }
+
+    private static function prepareStorage(): void
+    {
+        foreach (['storage', 'storage/sessions', 'storage/logs', 'storage/backups', 'public/assets/uploads', 'public/assets/uploads/products', 'public/assets/uploads/categories', 'public/assets/uploads/branding'] as $dir) {
+            $path = base_path($dir);
+            if (!is_dir($path) && !mkdir($path, 0775, true) && !is_dir($path)) {
+                throw new RuntimeException('Could not create ' . $dir . '. In Hostinger File Manager, set that folder to writable.');
+            }
+            if (!is_writable($path)) {
+                throw new RuntimeException($dir . ' is not writable. In Hostinger File Manager, set permissions to 755 or 775.');
+            }
+        }
     }
 
     public static function importSchema(): void
@@ -138,17 +167,19 @@ final class InstallService
 
     private static function environment(array $input, bool $installed): array
     {
-        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $scheme = is_https() ? 'https' : 'http';
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
         $detected = $scheme . '://' . $host . (config('base_path') ?: '');
+        $appUrl = trim((string) ($input['app_url'] ?? '')) ?: $detected;
+        $local = str_contains($appUrl, 'localhost') || str_contains($appUrl, '127.0.0.1');
         return [
             'APP_NAME' => trim((string) ($input['business_name'] ?? 'Foodie Lovers')) ?: 'Foodie Lovers',
-            'APP_ENV' => 'local',
+            'APP_ENV' => $local ? 'local' : 'production',
             'APP_KEY' => trim((string) ($input['app_key'] ?? '')) ?: base64_encode(random_bytes(32)),
-            'APP_URL' => trim((string) ($input['app_url'] ?? '')) ?: $detected,
+            'APP_URL' => $appUrl,
             'APP_INSTALLED' => $installed ? 'true' : 'false',
             'APP_TIMEZONE' => 'Africa/Johannesburg',
-            'APP_DEBUG' => 'true',
+            'APP_DEBUG' => $local ? 'true' : 'false',
             'DB_HOST' => trim((string) ($input['db_host'] ?? '127.0.0.1')),
             'DB_PORT' => trim((string) ($input['db_port'] ?? '3306')),
             'DB_DATABASE' => trim((string) $input['db_name']),

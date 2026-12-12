@@ -28,6 +28,14 @@ Change the super administrator password before this site is used anywhere except
 
 Coupons already in the database: `SPICY20` (20% off, minimum $10), `WELCOME5` ($5 off, minimum $15), `FREESHIP` (delivery fee waived).
 
+## Hostinger hPanel
+
+Upload this project folder into `public_html`, or deploy the GitHub repository there. The domain’s folder stays the project root. `index.php` and the root `.htaccess` send visitors into `public/`, which is the only directory the browser should reach. Do not upload `.env`, `storage/installed.lock`, or database backups.
+
+In hPanel, set PHP to 8.2 or newer, then create a MySQL database and user. Open `https://your-domain/install` and enter host `localhost` plus the database name, username, and password from hPanel. Set the public URL to `https://your-domain`. Leave the demo menu unchecked on a live shop. After install, the KC Pay callback is `https://your-domain/webhooks/kcpay`.
+
+`storage/`, `storage/sessions/`, `storage/logs/`, `storage/backups/`, and `public/assets/uploads/` must be writable. If an upload or session fails, set those folders to 755 or 775 in File Manager.
+
 ## Install on a fresh machine
 
 1. Copy `.env.example` is not required first. Open `/install`, or run the command below.

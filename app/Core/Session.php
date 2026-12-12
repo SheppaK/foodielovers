@@ -16,7 +16,7 @@ final class Session
             mkdir($dir, 0775, true);
         }
         session_save_path($dir);
-        $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+        $secure = is_https();
         $path = config('base_path') ?: '/';
         session_name((string) config('app.session_name', 'fl_session'));
         session_set_cookie_params([

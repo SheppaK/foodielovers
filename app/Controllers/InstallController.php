@@ -19,7 +19,11 @@ final class InstallController extends Controller
             View::render('install/locked', ['title' => 'Installed'], 'layouts/minimal');
             return;
         }
-        View::render('install/form', ['title' => 'Install', 'error' => null], 'layouts/minimal');
+        View::render('install/form', [
+            'title' => 'Install',
+            'error' => null,
+            'suggestedUrl' => self::suggestedUrl(),
+        ], 'layouts/minimal');
     }
 
     public function store(Request $request, array $params = []): void
@@ -48,10 +52,25 @@ final class InstallController extends Controller
             View::render('install/done', ['title' => 'Installed', 'result' => $result], 'layouts/minimal');
         } catch (RuntimeException $e) {
             Session::flash('_old', $request->except(['db_pass', 'admin_password', 'admin_password_confirmation', '_token']));
-            View::render('install/form', ['title' => 'Install', 'error' => $e->getMessage()], 'layouts/minimal');
+            View::render('install/form', [
+                'title' => 'Install',
+                'error' => $e->getMessage(),
+                'suggestedUrl' => self::suggestedUrl(),
+            ], 'layouts/minimal');
         } catch (Throwable $e) {
             log_error($e->getMessage());
-            View::render('install/form', ['title' => 'Install', 'error' => 'Installation failed. Check the database details and storage permissions.'], 'layouts/minimal');
+            View::render('install/form', [
+                'title' => 'Install',
+                'error' => 'Installation failed. Check the database details and storage permissions.',
+                'suggestedUrl' => self::suggestedUrl(),
+            ], 'layouts/minimal');
         }
+    }
+
+    private static function suggestedUrl(): string
+    {
+        $scheme = is_https() ? 'https' : 'http';
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        return $scheme . '://' . $host . (config('base_path') ?: '');
     }
 }

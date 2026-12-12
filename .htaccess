@@ -1,4 +1,11 @@
 Options -Indexes
+DirectoryIndex index.php
+
+<Files ".env">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</Files>
 
 <IfModule mod_rewrite.c>
     RewriteEngine On

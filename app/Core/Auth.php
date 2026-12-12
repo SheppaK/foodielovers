@@ -239,7 +239,7 @@ final class Auth
         setcookie('fl_remember', $selector . ':' . $validator, [
             'expires' => time() + ((int) config('app.remember_days', 30) * 86400),
             'path' => $path === '' ? '/' : $path,
-            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure' => is_https(),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
@@ -275,7 +275,7 @@ final class Auth
         setcookie('fl_remember', $selector . ':' . $newValidator, [
             'expires' => time() + ((int) config('app.remember_days', 30) * 86400),
             'path' => $path === '' ? '/' : $path,
-            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure' => is_https(),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
@@ -288,7 +288,7 @@ final class Auth
         setcookie('fl_remember', '', [
             'expires' => time() - 3600,
             'path' => $path === '' ? '/' : $path,
-            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure' => is_https(),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
