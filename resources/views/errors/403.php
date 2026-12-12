@@ -1,0 +1,1 @@
+<section class="card empty"><h1>You cannot open that</h1><p class="muted"><?= e($message ?: 'This area is limited to another role.') ?></p><a class="btn btn-primary" href="<?= e(url('/')) ?>">Back home</a></section>

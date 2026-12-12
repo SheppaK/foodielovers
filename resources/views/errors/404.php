@@ -1,0 +1,1 @@
+<section class="card empty"><h1>That page is not on the menu</h1><p class="muted"><?= e($message ?: 'The link may be old.') ?></p><a class="btn btn-primary" href="<?= e(url('/')) ?>">Back home</a></section>

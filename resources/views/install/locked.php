@@ -1,0 +1,1 @@
+<section class="auth-card"><h1>Already installed</h1><p class="muted">The installer is locked. Remove storage/installed.lock only if you intend to rebuild the database.</p><a class="btn btn-primary" href="<?= e(url('/')) ?>">Go to the store</a></section>

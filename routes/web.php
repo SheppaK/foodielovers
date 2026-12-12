@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Controllers\AccountController;
+use App\Controllers\AuthController;
+use App\Controllers\CartController;
+use App\Controllers\CheckoutController;
+use App\Controllers\FavouriteController;
+use App\Controllers\HomeController;
+use App\Controllers\InstallController;
+use App\Controllers\MenuController;
+use App\Controllers\NewsletterController;
+use App\Controllers\OrderController;
+use App\Controllers\ProductController;
+use App\Controllers\ReviewController;
+use App\Controllers\WebhookController;
+use App\Controllers\Admin\CatalogController;
+use App\Controllers\Admin\DashboardController;
+use App\Controllers\Admin\OrderAdminController;
+use App\Controllers\Admin\PeopleController;
+use App\Controllers\Admin\SystemController;
+
+$router->get('/', [HomeController::class, 'index']);
+$router->get('/menu', [MenuController::class, 'index']);
+$router->get('/offers', [MenuController::class, 'index']);
+$router->get('/product/{slug}', [ProductController::class, 'show']);
+$router->get('/cart', [CartController::class, 'index']);
+$router->post('/cart/add', [CartController::class, 'add']);
+$router->post('/cart/update', [CartController::class, 'update']);
+$router->post('/cart/remove', [CartController::class, 'remove']);
+$router->post('/cart/coupon', [CartController::class, 'coupon']);
+$router->post('/cart/coupon/remove', [CartController::class, 'removeCoupon']);
+$router->post('/cart/order-type', [CartController::class, 'orderType']);
+$router->get('/checkout', [CheckoutController::class, 'show']);
+$router->post('/checkout', [CheckoutController::class, 'store']);
+$router->get('/order/{number}', [OrderController::class, 'show']);
+$router->post('/order/{number}/kcpay-status', [OrderController::class, 'kcpayStatus']);
+$router->get('/track', [OrderController::class, 'trackForm']);
+$router->post('/track', [OrderController::class, 'track']);
+$router->post('/newsletter', [NewsletterController::class, 'store']);
+$router->post('/favourites/toggle', [FavouriteController::class, 'toggle']);
+$router->post('/reviews', [ReviewController::class, 'store'], ['auth']);
+
+$router->get('/login', [AuthController::class, 'loginForm'], ['guest']);
+$router->post('/login', [AuthController::class, 'login'], ['guest']);
+$router->get('/register', [AuthController::class, 'registerForm'], ['guest']);
+$router->post('/register', [AuthController::class, 'register'], ['guest']);
+$router->get('/forgot-password', [AuthController::class, 'forgotForm'], ['guest']);
+$router->post('/forgot-password', [AuthController::class, 'forgot'], ['guest']);
+$router->get('/reset-password', [AuthController::class, 'resetForm'], ['guest']);
+$router->post('/reset-password', [AuthController::class, 'reset'], ['guest']);
+$router->get('/verify-email', [AuthController::class, 'verify']);
+$router->post('/logout', [AuthController::class, 'logout'], ['auth']);
+$router->post('/email/resend', [AuthController::class, 'resend'], ['auth']);
+
+$router->get('/account', [AccountController::class, 'index'], ['auth']);
+$router->get('/account/profile', [AccountController::class, 'profile'], ['auth']);
+$router->post('/account/profile', [AccountController::class, 'updateProfile'], ['auth']);
+$router->get('/account/password', [AccountController::class, 'password'], ['auth']);
+$router->post('/account/password', [AccountController::class, 'updatePassword'], ['auth']);
+$router->get('/account/orders', [AccountController::class, 'orders'], ['auth']);
+$router->get('/account/orders/{number}', [AccountController::class, 'order'], ['auth']);
+$router->get('/account/addresses', [AccountController::class, 'addresses'], ['auth']);
+$router->post('/account/addresses', [AccountController::class, 'storeAddress'], ['auth']);
+$router->post('/account/addresses/{id}/delete', [AccountController::class, 'deleteAddress'], ['auth']);
+$router->post('/account/addresses/{id}/default', [AccountController::class, 'defaultAddress'], ['auth']);
+$router->get('/account/favourites', [AccountController::class, 'favourites'], ['auth']);
+$router->get('/account/reviews', [AccountController::class, 'reviews'], ['auth']);
+$router->get('/account/notifications', [AccountController::class, 'notifications'], ['auth']);
+$router->post('/account/notifications/read-all', [AccountController::class, 'readAll'], ['auth']);
+$router->post('/account/notifications/{id}/read', [AccountController::class, 'readNotification'], ['auth']);
+$router->get('/account/settings', [AccountController::class, 'settings'], ['auth']);
+$router->post('/account/settings', [AccountController::class, 'updateSettings'], ['auth']);
+
+$router->get('/install', [InstallController::class, 'show']);
+$router->post('/install', [InstallController::class, 'store']);
+$router->post('/webhooks/flutterwave', [WebhookController::class, 'flutterwave']);
+$router->post('/webhooks/kcpay', [WebhookController::class, 'kcpay']);
+
+$router->get('/admin', [DashboardController::class, 'index'], ['staff']);
+$router->get('/admin/kitchen', [DashboardController::class, 'kitchen'], ['staff', 'permission:kitchen.update']);
+$router->get('/admin/products', [CatalogController::class, 'products'], ['staff', 'permission:products.view']);
+$router->get('/admin/products/create', [CatalogController::class, 'createProduct'], ['staff', 'permission:products.create']);
+$router->post('/admin/products', [CatalogController::class, 'storeProduct'], ['staff', 'permission:products.create']);
+$router->get('/admin/products/{id}/edit', [CatalogController::class, 'editProduct'], ['staff', 'permission:products.update']);
+$router->post('/admin/products/{id}', [CatalogController::class, 'updateProduct'], ['staff', 'permission:products.update']);
+$router->post('/admin/products/{id}/delete', [CatalogController::class, 'deleteProduct'], ['staff', 'permission:products.delete']);
+$router->post('/admin/products/{id}/toggle', [CatalogController::class, 'toggleProduct'], ['staff', 'permission:products.update|availability.manage']);
+$router->get('/admin/categories', [CatalogController::class, 'categories'], ['staff', 'permission:categories.manage']);
+$router->post('/admin/categories', [CatalogController::class, 'saveCategory'], ['staff', 'permission:categories.manage']);
+$router->post('/admin/categories/{id}/delete', [CatalogController::class, 'deleteCategory'], ['staff', 'permission:categories.manage']);
+$router->get('/admin/reviews', [CatalogController::class, 'reviews'], ['staff', 'permission:products.update']);
+$router->post('/admin/reviews/{id}/delete', [CatalogController::class, 'deleteReview'], ['staff', 'permission:products.update']);
+
+$router->get('/admin/orders', [OrderAdminController::class, 'index'], ['staff', 'permission:orders.view|orders.create']);
+$router->get('/admin/orders/create', [OrderAdminController::class, 'create'], ['staff', 'permission:orders.create']);
+$router->post('/admin/orders', [OrderAdminController::class, 'store'], ['staff', 'permission:orders.create']);
+$router->get('/admin/orders/{id}', [OrderAdminController::class, 'show'], ['staff', 'permission:orders.view|delivery.view_assigned']);
+$router->post('/admin/orders/{id}/status', [OrderAdminController::class, 'status'], ['staff', 'permission:orders.update|kitchen.update|orders.cancel|delivery.update']);
+$router->post('/admin/orders/{id}/assign', [OrderAdminController::class, 'assign'], ['staff', 'permission:orders.assign']);
+$router->post('/admin/orders/{id}/payment', [OrderAdminController::class, 'payment'], ['staff', 'permission:payments.confirm|payments.refund']);
+$router->get('/admin/orders/{id}/receipt', [OrderAdminController::class, 'receipt'], ['staff', 'permission:receipts.print']);
+$router->get('/admin/deliveries', [OrderAdminController::class, 'deliveries'], ['staff', 'permission:delivery.view_assigned']);
+$router->post('/admin/deliveries/{id}/status', [OrderAdminController::class, 'deliveryStatus'], ['staff', 'permission:delivery.update']);
+
+$router->get('/admin/customers', [PeopleController::class, 'customers'], ['staff', 'permission:customers.view']);
+$router->get('/admin/customers/{id}', [PeopleController::class, 'customer'], ['staff', 'permission:customers.view']);
+$router->post('/admin/customers/{id}/status', [PeopleController::class, 'status'], ['staff', 'permission:users.suspend']);
+$router->get('/admin/staff', [PeopleController::class, 'staff'], ['staff', 'permission:users.view']);
+$router->post('/admin/staff', [PeopleController::class, 'storeStaff'], ['staff', 'permission:users.create']);
+$router->post('/admin/staff/{id}/roles', [PeopleController::class, 'syncRoles'], ['staff', 'permission:users.update']);
+$router->get('/admin/roles', [PeopleController::class, 'roles'], ['staff', 'permission:roles.view|roles.manage']);
+$router->post('/admin/roles', [PeopleController::class, 'saveRole'], ['staff', 'permission:roles.manage']);
+$router->post('/admin/roles/{id}/delete', [PeopleController::class, 'deleteRole'], ['staff', 'permission:roles.manage']);
+
+$router->get('/admin/promotions', [SystemController::class, 'promotions'], ['staff', 'permission:promotions.manage']);
+$router->post('/admin/promotions', [SystemController::class, 'savePromotion'], ['staff', 'permission:promotions.manage']);
+$router->post('/admin/promotions/{id}/delete', [SystemController::class, 'deletePromotion'], ['staff', 'permission:promotions.manage']);
+$router->get('/admin/reports', [SystemController::class, 'reports'], ['staff', 'permission:reports.view']);
+$router->get('/admin/reports/export', [SystemController::class, 'export'], ['staff', 'permission:reports.view']);
+$router->get('/admin/settings', [SystemController::class, 'settings'], ['staff', 'permission:settings.manage|settings.system']);
+$router->post('/admin/settings', [SystemController::class, 'saveSettings'], ['staff', 'permission:settings.manage']);
+$router->post('/admin/settings/backup', [SystemController::class, 'backup'], ['staff', 'permission:settings.manage|settings.system']);
+$router->post('/admin/settings/system', [SystemController::class, 'saveSystem'], ['staff', 'permission:settings.system']);
+$router->post('/admin/settings/mail-test', [SystemController::class, 'testMail'], ['staff', 'permission:settings.system']);
+$router->post('/admin/settings/kcpay', [SystemController::class, 'saveKcpay'], ['staff', 'permission:settings.system']);
+$router->get('/admin/audit', [SystemController::class, 'audit'], ['staff', 'permission:audit.view']);

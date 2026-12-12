@@ -1,0 +1,17 @@
+/vendor/
+.env
+/storage/installed.lock
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/sessions/*
+/storage/backups/*
+!/storage/backups/.gitignore
+!/storage/sessions/.gitignore
+/public/assets/uploads/products/*
+/public/assets/uploads/categories/*
+/public/assets/uploads/branding/*
+!/public/assets/uploads/**/.gitignore
+!/public/assets/uploads/.htaccess
+.DS_Store
+Thumbs.db
+*.log
