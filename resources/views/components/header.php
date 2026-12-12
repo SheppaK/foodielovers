@@ -3,10 +3,10 @@
         <button class="icon-btn menu-toggle" type="button" data-menu aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
         <?php \App\Core\View::partial('components/brand', ['href' => url('/')]); ?>
         <nav class="nav-links" aria-label="Primary">
-            <a class="<?= e(active_nav('/menu')) ?>" href="<?= e(url('/menu')) ?>">Menu</a>
-            <a class="<?= e(active_nav('/offers')) ?>" href="<?= e(url('/offers')) ?>">Offers</a>
-            <a class="<?= e(active_nav('/track')) ?>" href="<?= e(url('/track')) ?>">Track</a>
-            <?php if ($user && is_staff($user)): ?><a href="<?= e(url('/admin')) ?>">Admin</a><?php endif; ?>
+            <a class="nav-btn <?= e(active_nav('/menu')) ?>" href="<?= e(url('/menu')) ?>"><i class="fa-solid fa-utensils" aria-hidden="true"></i><span>Menu</span></a>
+            <a class="nav-btn <?= e(active_nav('/offers')) ?>" href="<?= e(url('/offers')) ?>"><i class="fa-solid fa-tag" aria-hidden="true"></i><span>Offers</span></a>
+            <a class="nav-btn <?= e(active_nav('/track')) ?>" href="<?= e(url('/track')) ?>"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Track</span></a>
+            <?php if ($user && is_staff($user)): ?><a class="nav-btn <?= e(active_nav('/admin')) ?>" href="<?= e(url('/admin')) ?>"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i><span>Admin</span></a><?php endif; ?>
         </nav>
         <form class="header-search" method="get" action="<?= e(url('/menu')) ?>" role="search">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -46,10 +46,10 @@
         </div>
     </div>
     <div class="drawer" id="drawer">
-        <a href="<?= e(url('/menu')) ?>">Menu</a>
-        <a href="<?= e(url('/offers')) ?>">Offers</a>
-        <a href="<?= e(url('/track')) ?>">Track order</a>
-        <a href="<?= e(url('/account/orders')) ?>">Orders</a>
-        <a href="<?= e(url('/account/favourites')) ?>">Favourites</a>
+        <a class="nav-btn <?= e(active_nav('/menu')) ?>" href="<?= e(url('/menu')) ?>"><i class="fa-solid fa-utensils" aria-hidden="true"></i><span>Menu</span></a>
+        <a class="nav-btn <?= e(active_nav('/offers')) ?>" href="<?= e(url('/offers')) ?>"><i class="fa-solid fa-tag" aria-hidden="true"></i><span>Offers</span></a>
+        <a class="nav-btn <?= e(active_nav('/track')) ?>" href="<?= e(url('/track')) ?>"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Track order</span></a>
+        <a class="nav-btn <?= e(active_nav('/account/orders')) ?>" href="<?= e(url('/account/orders')) ?>"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>Orders</span></a>
+        <a class="nav-btn <?= e(active_nav('/account/favourites')) ?>" href="<?= e(url('/account/favourites')) ?>"><i class="fa-regular fa-heart" aria-hidden="true"></i><span>Favourites</span></a>
     </div>
 </header>
