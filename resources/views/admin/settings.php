@@ -90,7 +90,7 @@
     <p class="small muted">Callback URL to paste in the KC Pay dashboard: <code><?= e($kcpay['callback']) ?></code></p>
     <label class="check"><input type="checkbox" name="kcpay_enabled" value="1" <?= !empty($kcpay['enabled']) ? 'checked' : '' ?>> Accept mobile money at checkout</label>
     <div class="field"><label>Mode</label><select name="kcpay_mode"><option value="test" <?= ($kcpay['mode'] ?? '') === 'test' ? 'selected' : '' ?>>Test</option><option value="production" <?= ($kcpay['mode'] ?? '') === 'production' ? 'selected' : '' ?>>Production</option></select></div>
-    <p class="small muted">The product reference must match a KC Pay product with MTN, Airtel, or Zamtel turned on. “No payment providers found” means that product has no mobile-money provider. Test mode does not charge a real wallet.</p>
+    <p class="small muted">Copy the product reference from KC Pay → Products. That exact value is sent as both <code>source</code> and <code>productReference</code>. “The product reference given is invalid” means it does not match a product on that account. Test mode does not charge a real wallet.</p>
     <div class="field"><label>API address</label><input name="kcpay_base_url" value="<?= e($kcpay['base_url']) ?>"></div>
     <div class="field"><label>API username</label><input name="kcpay_username" value="<?= e($kcpay['username']) ?>" autocomplete="off"></div>
     <div class="field"><label>API password</label><input type="password" name="kcpay_password" autocomplete="new-password" placeholder="<?= $kcpay['password_fp'] !== '' ? 'Saved · ' . e($kcpay['password_fp']) : 'Not set' ?>"></div>

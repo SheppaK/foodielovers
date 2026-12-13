@@ -62,13 +62,13 @@ final class KcPayService
             throw new RuntimeException('Choose MTN, Airtel, or Zamtel.');
         }
         $msisdn = self::localPhone($phone);
-        $amount = round((float) $order['total'], 2);
+        $amount = (float) number_format((float) $order['total'], 2, '.', '');
         $payload = [
             'apiUserName' => $config['username'],
             'apiPassword' => $config['password'],
             'amount' => $amount,
             'paymentMethod' => 'mobilemoney',
-            'source' => (string) setting('business_name', 'Foodie Lovers'),
+            'source' => $config['product'],
             'country' => 'zm',
             'currency' => 'ZMW',
             'sellerReference' => (string) $order['order_number'],
@@ -82,9 +82,11 @@ final class KcPayService
             'customerPhoneNumber' => $msisdn,
             'network' => $network,
             'accountNo' => $msisdn,
-            'userId' => $order['user_id'] ? (string) $order['user_id'] : null,
             'mode' => $config['mode'],
         ];
+        if (!empty($order['user_id'])) {
+            $payload['userId'] = (string) $order['user_id'];
+        }
         $response = self::post($config['base_url'], $payload);
         $status = strtolower((string) ($response['status'] ?? ''));
         $token = (string) ($response['token'] ?? '');
@@ -111,7 +113,7 @@ final class KcPayService
             if ($payment) {
                 PaymentService::markStatus((int) $payment['id'], 'failed', null);
             }
-            throw new RuntimeException(self::failureText($response, 'KC Pay did not start the payment.'));
+            throw new RuntimeException(self::failureText($response, 'KC Pay did not start the payment.') . ' Product reference sent: ' . $config['product'] . '.');
         }
         if ($token === '') {
             $remote = self::lookup('', (string) $order['order_number']);
