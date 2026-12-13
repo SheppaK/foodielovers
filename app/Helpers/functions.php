@@ -104,6 +104,19 @@ function json_response(array $data, int $status = 200): never
 
 function abort(int $code, string $message = ''): never
 {
+    if (str_starts_with(current_path(), '/api/')) {
+        $fallback = match ($code) {
+            401 => 'Sign in required.',
+            403 => 'You do not have access to that.',
+            404 => 'That could not be found.',
+            419 => 'Your session expired. Refresh and try again.',
+            default => 'Request could not be completed.',
+        };
+        json_response([
+            'ok' => false,
+            'message' => $message !== '' ? $message : $fallback,
+        ], $code);
+    }
     http_response_code($code);
     $view = in_array($code, [403, 404, 500], true) ? 'errors/' . $code : 'errors/500';
     try {

@@ -66,6 +66,32 @@ Browse the menu, filter and sort, open a dish, pick a size and add-ons, and watc
 
 Reports export to CSV from `/admin/reports`.
 
+## Mobile API
+
+The Android app uses a JSON API at `/api/v1`. The website still uses sessions and CSRF. `public/.htaccess` and `public/router.php` send `/api/...` to `public/api/index.php` and pass the `Authorization` header through. `Auth::setUser()` binds a bearer token for that request only, without a browser session. `abort()` returns JSON when the path starts with `/api/`.
+
+Tokens are SHA-256 hashes in `api_tokens` (same idea as `remember_tokens`), last 30 days, and a new Android login replaces the previous Android token. Apply `database/migrations/2026_12_09_api_tokens.sql` on the live database, or let the first API request create the table.
+
+`GET /api/v1/config` needs no token. It returns currency, delivery fees, tax, opening hours, payment methods, and order statuses from the store settings. `GET /api/v1/health` checks that the API can reach the database. Catalog routes are public. Cart, checkout, and orders need `Authorization: Bearer <token>`.
+
+On this host:
+
+`https://poetic-green-antelope-29.hostingersite.com/api/v1/health`
+
+## Android app
+
+The Flutter project is in `mobile/`. Package `com.negociokonnect.foodielovers`, version 1.0.1 (versionCode 2), targetSdk 36. It talks only to `https://poetic-green-antelope-29.hostingersite.com`. Do not change the application id after the first Play upload.
+
+Release signing reads `mobile/android/key.properties`. That file, `*.jks`, and `*.keystore` are gitignored. Build outputs and `.dart_tool/` are ignored too.
+
+```bash
+cd mobile
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk
+```
+
 ## Built-in server
 
 If Apache rewrite is unavailable:
