@@ -15,3 +15,8 @@
 .DS_Store
 Thumbs.db
 *.log
+
+# Android signing material. Never commit keystores or passwords.
+**/key.properties
+*.jks
+*.keystore

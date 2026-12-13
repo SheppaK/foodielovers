@@ -45,6 +45,16 @@ final class Auth
         return $user;
     }
 
+    /**
+     * Bind a user for this request only. The mobile API uses this so bearer
+     * tokens do not create a browser session or touch remember-me cookies.
+     */
+    public static function setUser(?array $user): void
+    {
+        self::$user = $user;
+        self::$resolved = true;
+    }
+
     public static function load(int $id): ?array
     {
         $user = Database::fetch('SELECT * FROM users WHERE id = :id LIMIT 1', ['id' => $id]);
